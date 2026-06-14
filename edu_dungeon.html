@@ -1,0 +1,1215 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>⚔️ 에듀 던전 — AI 학습 RPG</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@3.19.0/dist/tabler-icons.min.css">
+<style>
+  :root {
+    --bg: #0f0f1a;
+    --bg2: #1a1a2e;
+    --bg3: #16213e;
+    --surface: #1e1e35;
+    --surface2: #252540;
+    --border: rgba(255,255,255,0.08);
+    --border2: rgba(255,255,255,0.15);
+    --text: #e8e4f8;
+    --text2: #9b8dcc;
+    --text3: #6b5f99;
+    --purple: #7f77dd;
+    --purple2: #534AB7;
+    --purple3: #3C3489;
+    --green: #1D9E75;
+    --green2: #5DCAA5;
+    --red: #e24b4a;
+    --red2: #f09595;
+    --amber: #EF9F27;
+    --radius: 12px;
+    --radius-sm: 8px;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: 'Pretendard', 'Apple SD Gothic Neo', 'Noto Sans KR', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+  }
+
+  /* ── 공통 레이아웃 ── */
+  #app {
+    width: 100%;
+    max-width: 680px;
+    padding: 1.5rem 1rem 4rem;
+    display: flex;
+    flex-direction: column;
+    gap: 1.25rem;
+  }
+
+  .screen { display: none; flex-direction: column; gap: 1.25rem; }
+  .screen.active { display: flex; }
+
+  /* ── 헤더 ── */
+  .site-header {
+    width: 100%;
+    background: rgba(15,15,26,0.9);
+    backdrop-filter: blur(12px);
+    border-bottom: 0.5px solid var(--border);
+    padding: 1rem 1.5rem;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+  }
+  .site-logo {
+    font-size: 1.1rem;
+    font-weight: 600;
+    color: var(--purple);
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+  }
+  .site-nav {
+    display: flex;
+    gap: 0.75rem;
+  }
+  .nav-btn {
+    background: transparent;
+    border: 0.5px solid var(--border2);
+    color: var(--text2);
+    padding: 0.4rem 0.875rem;
+    border-radius: var(--radius-sm);
+    font-size: 0.8rem;
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+  .nav-btn:hover { background: var(--surface); color: var(--text); }
+
+  /* ── 히어로 섹션 ── */
+  .hero {
+    background: linear-gradient(135deg, #1a0a2e 0%, #16213e 50%, #0f3460 100%);
+    border-radius: var(--radius);
+    padding: 2.5rem 2rem;
+    text-align: center;
+    position: relative;
+    overflow: hidden;
+    border: 0.5px solid rgba(127,119,221,0.2);
+  }
+  .hero::before {
+    content: '';
+    position: absolute; inset: 0;
+    background: repeating-linear-gradient(45deg, transparent, transparent 24px, rgba(100,60,200,0.04) 24px, rgba(100,60,200,0.04) 25px);
+  }
+  .hero-badge {
+    display: inline-block;
+    background: rgba(127,119,221,0.15);
+    color: var(--purple);
+    border: 0.5px solid rgba(127,119,221,0.3);
+    font-size: 0.75rem;
+    padding: 4px 14px;
+    border-radius: 20px;
+    margin-bottom: 1rem;
+    position: relative; z-index: 1;
+  }
+  .hero-title {
+    font-size: 2.2rem;
+    font-weight: 700;
+    color: #e0d4ff;
+    position: relative; z-index: 1;
+    line-height: 1.2;
+    margin-bottom: 0.75rem;
+  }
+  .hero-title span { color: var(--purple); }
+  .hero-desc {
+    font-size: 0.95rem;
+    color: var(--text2);
+    position: relative; z-index: 1;
+    line-height: 1.7;
+    max-width: 440px;
+    margin: 0 auto 1.5rem;
+  }
+  .hero-features {
+    display: flex;
+    gap: 1rem;
+    justify-content: center;
+    flex-wrap: wrap;
+    position: relative; z-index: 1;
+  }
+  .feature-chip {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    background: rgba(255,255,255,0.06);
+    border: 0.5px solid rgba(255,255,255,0.1);
+    border-radius: 20px;
+    padding: 5px 14px;
+    font-size: 0.8rem;
+    color: var(--text2);
+  }
+  .feature-chip i { color: var(--purple); font-size: 14px; }
+
+  /* ── 업로드 존 ── */
+  .upload-zone {
+    border: 1.5px dashed rgba(127,119,221,0.3);
+    border-radius: var(--radius);
+    padding: 2.5rem 1.5rem;
+    text-align: center;
+    cursor: pointer;
+    transition: all 0.2s;
+    background: var(--surface);
+  }
+  .upload-zone:hover, .upload-zone.dragover {
+    border-color: var(--purple);
+    background: rgba(127,119,221,0.06);
+  }
+  .upload-icon { font-size: 2.5rem; color: var(--purple); margin-bottom: 1rem; }
+  .upload-text { font-size: 1rem; color: var(--text); font-weight: 500; }
+  .upload-sub { font-size: 0.82rem; color: var(--text2); margin-top: 0.5rem; line-height: 1.6; }
+  .file-tag {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    background: rgba(127,119,221,0.12);
+    border: 0.5px solid rgba(127,119,221,0.25);
+    color: var(--purple);
+    border-radius: 20px;
+    padding: 4px 12px;
+    font-size: 0.78rem;
+    margin: 0.5rem 0.25rem 0;
+  }
+
+  /* ── 설정 패널 ── */
+  .settings-panel {
+    background: var(--surface);
+    border: 0.5px solid var(--border);
+    border-radius: var(--radius);
+    padding: 1.25rem;
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+  }
+  .settings-panel label {
+    font-size: 0.82rem;
+    color: var(--text2);
+    font-weight: 500;
+    display: block;
+    margin-bottom: 0.4rem;
+  }
+  .settings-panel input[type=text],
+  .settings-panel select {
+    width: 100%;
+    background: var(--bg2);
+    border: 0.5px solid var(--border2);
+    color: var(--text);
+    padding: 0.65rem 1rem;
+    border-radius: var(--radius-sm);
+    font-size: 0.9rem;
+    outline: none;
+    transition: border-color 0.2s;
+  }
+  .settings-panel input[type=text]:focus,
+  .settings-panel select:focus { border-color: var(--purple); }
+  .settings-panel select option { background: #1a1a2e; }
+  .settings-row { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; }
+
+  /* ── 버튼 ── */
+  .btn-primary {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    background: var(--purple2);
+    color: #fff;
+    border: none;
+    padding: 0.875rem 2rem;
+    border-radius: var(--radius-sm);
+    font-size: 0.95rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.2s;
+    width: 100%;
+  }
+  .btn-primary:hover { background: var(--purple3); transform: translateY(-1px); }
+  .btn-primary:active { transform: translateY(0); }
+  .btn-primary:disabled { background: var(--surface2); color: var(--text3); cursor: not-allowed; transform: none; }
+
+  .btn-ghost {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    background: transparent;
+    color: var(--text2);
+    border: 0.5px solid var(--border2);
+    padding: 0.7rem 1.5rem;
+    border-radius: var(--radius-sm);
+    font-size: 0.875rem;
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+  .btn-ghost:hover { background: var(--surface); color: var(--text); }
+
+  /* ── 로딩 ── */
+  .loading-wrap {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 1.25rem;
+    padding: 4rem 2rem;
+    text-align: center;
+  }
+  .spinner {
+    width: 48px; height: 48px;
+    border: 3px solid var(--border2);
+    border-top-color: var(--purple);
+    border-radius: 50%;
+    animation: spin 0.8s linear infinite;
+  }
+  @keyframes spin { to { transform: rotate(360deg); } }
+  .loading-steps {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+    margin-top: 0.5rem;
+  }
+  .loading-step {
+    font-size: 0.82rem;
+    color: var(--text3);
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    transition: color 0.3s;
+  }
+  .loading-step.active { color: var(--purple); }
+  .loading-step.done { color: var(--green); }
+  .loading-step i { font-size: 14px; }
+
+  /* ── 배틀 화면 ── */
+  .battle-topbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+  }
+  .stage-progress { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+  .stage-dot {
+    width: 28px; height: 8px;
+    border-radius: 4px;
+    background: var(--border2);
+    transition: all 0.3s;
+  }
+  .stage-dot.done { background: var(--green); }
+  .stage-dot.current { background: var(--purple); box-shadow: 0 0 8px rgba(127,119,221,0.5); }
+  .stage-dot.boss { background: var(--red); }
+  .stage-dot.boss.current { box-shadow: 0 0 8px rgba(226,75,74,0.5); }
+
+  /* ── 몬스터 아레나 ── */
+  .monster-arena {
+    background: linear-gradient(180deg, #0a0a1a 0%, #1a0d2e 60%, #0f1a30 100%);
+    border-radius: var(--radius);
+    padding: 2rem 1.5rem 1.75rem;
+    text-align: center;
+    position: relative;
+    overflow: hidden;
+    border: 0.5px solid rgba(127,119,221,0.15);
+    min-height: 220px;
+  }
+  .arena-glow {
+    position: absolute;
+    bottom: -30px; left: 50%;
+    transform: translateX(-50%);
+    width: 200px; height: 80px;
+    background: radial-gradient(ellipse, rgba(127,119,221,0.2), transparent 70%);
+    pointer-events: none;
+  }
+  .monster-sprite {
+    font-size: 5rem;
+    display: block;
+    margin: 0 auto 0.875rem;
+    position: relative; z-index: 1;
+    animation: float 3s ease-in-out infinite;
+    filter: drop-shadow(0 0 24px rgba(127,119,221,0.4));
+    line-height: 1;
+  }
+  @keyframes float { 0%,100%{transform:translateY(0)} 50%{transform:translateY(-8px)} }
+  .monster-sprite.hurt { animation: hurt 0.4s; filter: drop-shadow(0 0 24px rgba(226,75,74,0.7)); }
+  .monster-sprite.heal-anim { animation: healanim 0.4s; filter: drop-shadow(0 0 24px rgba(29,158,117,0.7)); }
+  @keyframes hurt { 0%,100%{transform:translateX(0)} 25%{transform:translateX(-8px)} 75%{transform:translateX(8px)} }
+  @keyframes healanim { 0%,100%{transform:scale(1)} 50%{transform:scale(1.1)} }
+  .monster-name { font-size: 1.15rem; font-weight: 600; color: #e0d4ff; position: relative; z-index: 1; }
+  .monster-type {
+    font-size: 0.78rem; color: var(--text3);
+    margin-bottom: 1rem; position: relative; z-index: 1;
+  }
+  .hp-wrap { position: relative; z-index: 1; }
+  .hp-bar-bg {
+    background: rgba(255,255,255,0.08);
+    border-radius: 20px; height: 10px; overflow: hidden;
+    margin-bottom: 0.4rem;
+  }
+  .hp-bar {
+    height: 100%; border-radius: 20px;
+    transition: width 0.5s ease, background 0.5s ease;
+    background: var(--green);
+  }
+  .hp-bar.mid { background: var(--amber); }
+  .hp-bar.low { background: var(--red); }
+  .hp-label { font-size: 0.78rem; color: var(--text3); }
+
+  .damage-popup {
+    position: absolute;
+    top: 30px; left: 50%;
+    transform: translateX(-50%);
+    font-size: 1.3rem; font-weight: 700;
+    pointer-events: none; z-index: 10;
+    animation: dmgpop 1.3s forwards;
+    white-space: nowrap;
+  }
+  @keyframes dmgpop { 0%{opacity:1;top:30px} 100%{opacity:0;top:-10px} }
+  .damage-popup.dmg { color: var(--red2); text-shadow: 0 0 12px rgba(226,75,74,0.5); }
+  .damage-popup.hlpop { color: var(--green2); text-shadow: 0 0 12px rgba(29,158,117,0.5); }
+
+  /* ── 스탯 바 ── */
+  .stats-row {
+    display: grid; grid-template-columns: repeat(3,1fr); gap: 0.75rem;
+  }
+  .stat-card {
+    background: var(--surface);
+    border: 0.5px solid var(--border);
+    border-radius: var(--radius-sm);
+    padding: 0.875rem;
+    text-align: center;
+  }
+  .stat-val { font-size: 1.5rem; font-weight: 700; color: var(--text); }
+  .stat-lbl { font-size: 0.75rem; color: var(--text2); margin-top: 2px; }
+
+  /* ── 콤보 ── */
+  .combo-bar {
+    display: none;
+    align-items: center; gap: 0.75rem;
+    background: rgba(83,74,183,0.12);
+    border: 0.5px solid rgba(83,74,183,0.3);
+    border-radius: var(--radius-sm);
+    padding: 0.65rem 1rem;
+    animation: comboin 0.3s ease;
+  }
+  @keyframes comboin { from{transform:scale(0.95);opacity:0} to{transform:scale(1);opacity:1} }
+  .combo-bar.show { display: flex; }
+  .combo-fires { font-size: 1rem; letter-spacing: -2px; }
+  .combo-count { font-size: 1.1rem; font-weight: 700; color: var(--purple); min-width: 2rem; }
+  .combo-label { font-size: 0.8rem; color: var(--text2); }
+
+  /* ── 문제 카드 ── */
+  .question-card {
+    background: var(--surface);
+    border: 0.5px solid var(--border);
+    border-radius: var(--radius);
+    padding: 1.5rem;
+  }
+  .diff-badge {
+    display: inline-block;
+    font-size: 0.72rem; font-weight: 600;
+    padding: 3px 12px; border-radius: 20px;
+    margin-bottom: 1rem;
+  }
+  .diff-하 { background: rgba(29,158,117,0.12); color: var(--green2); border: 0.5px solid rgba(29,158,117,0.25); }
+  .diff-중 { background: rgba(239,159,39,0.12); color: var(--amber); border: 0.5px solid rgba(239,159,39,0.25); }
+  .diff-상 { background: rgba(226,75,74,0.12); color: var(--red2); border: 0.5px solid rgba(226,75,74,0.25); }
+
+  .question-text {
+    font-size: 1rem; color: var(--text);
+    line-height: 1.75; font-weight: 500;
+    margin-bottom: 1.25rem;
+  }
+  .answer-options { display: flex; flex-direction: column; gap: 0.5rem; }
+  .answer-btn {
+    display: flex; align-items: center; gap: 12px;
+    background: var(--bg2);
+    border: 0.5px solid var(--border2);
+    border-radius: var(--radius-sm);
+    padding: 0.75rem 1rem;
+    font-size: 0.9rem; color: var(--text);
+    cursor: pointer; text-align: left;
+    transition: all 0.2s;
+    font-family: inherit;
+  }
+  .answer-btn:hover:not(:disabled) {
+    background: rgba(127,119,221,0.08);
+    border-color: var(--purple);
+  }
+  .answer-btn.correct {
+    background: rgba(29,158,117,0.1);
+    border-color: var(--green);
+    color: var(--green2);
+  }
+  .answer-btn.wrong {
+    background: rgba(226,75,74,0.1);
+    border-color: var(--red);
+    color: var(--red2);
+  }
+  .answer-btn:disabled { cursor: not-allowed; }
+  .answer-num {
+    width: 28px; height: 28px;
+    border-radius: 50%;
+    background: var(--surface2);
+    border: 0.5px solid var(--border2);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 0.78rem; font-weight: 600;
+    flex-shrink: 0; color: var(--text2);
+  }
+
+  /* ── 피드백 ── */
+  .feedback-box {
+    display: none;
+    align-items: flex-start; gap: 10px;
+    border-radius: var(--radius-sm);
+    padding: 0.875rem 1rem;
+    font-size: 0.875rem;
+    margin-top: 0.875rem;
+    line-height: 1.6;
+    animation: fbshow 0.25s ease;
+  }
+  @keyframes fbshow { from{opacity:0;transform:translateY(4px)} to{opacity:1;transform:none} }
+  .feedback-box.show { display: flex; }
+  .feedback-box.correct {
+    background: rgba(29,158,117,0.1);
+    color: var(--green2);
+    border: 0.5px solid rgba(29,158,117,0.25);
+  }
+  .feedback-box.wrong {
+    background: rgba(226,75,74,0.1);
+    color: var(--red2);
+    border: 0.5px solid rgba(226,75,74,0.25);
+  }
+  .feedback-box i { font-size: 18px; flex-shrink: 0; margin-top: 1px; }
+
+  /* ── 다음 버튼 ── */
+  #next-btn { display: none; }
+
+  /* ── 보스 경고 ── */
+  .boss-alert {
+    display: none;
+    background: rgba(226,75,74,0.08);
+    border: 0.5px solid rgba(226,75,74,0.3);
+    border-radius: var(--radius-sm);
+    padding: 0.875rem 1rem;
+    font-size: 0.875rem;
+    color: var(--red2);
+    align-items: center; gap: 10px;
+    animation: fbshow 0.25s ease;
+  }
+  .boss-alert.show { display: flex; }
+
+  /* ── 클리어 화면 ── */
+  .victory-wrap {
+    text-align: center;
+    padding: 3rem 2rem 1.5rem;
+    background: var(--surface);
+    border: 0.5px solid var(--border);
+    border-radius: var(--radius);
+  }
+  .victory-emoji {
+    font-size: 4.5rem;
+    display: block;
+    margin-bottom: 1.25rem;
+    animation: bounce 1.2s ease infinite;
+  }
+  @keyframes bounce { 0%,100%{transform:translateY(0)} 50%{transform:translateY(-14px)} }
+  .victory-title {
+    font-size: 1.75rem; font-weight: 700;
+    color: var(--text); margin-bottom: 0.5rem;
+  }
+  .victory-sub { font-size: 0.95rem; color: var(--text2); line-height: 1.6; }
+  .victory-rank {
+    display: inline-block;
+    margin-top: 1rem;
+    background: rgba(127,119,221,0.12);
+    border: 0.5px solid rgba(127,119,221,0.25);
+    color: var(--purple);
+    font-size: 0.82rem; font-weight: 600;
+    padding: 5px 16px; border-radius: 20px;
+  }
+
+  /* ── 하우투 섹션 ── */
+  .howto {
+    background: var(--surface);
+    border: 0.5px solid var(--border);
+    border-radius: var(--radius);
+    padding: 1.5rem;
+  }
+  .howto-title {
+    font-size: 0.85rem; font-weight: 600;
+    color: var(--text2); margin-bottom: 1rem;
+    text-transform: uppercase; letter-spacing: 0.08em;
+  }
+  .howto-steps {
+    display: flex; flex-direction: column; gap: 0.875rem;
+  }
+  .howto-step {
+    display: flex; align-items: flex-start; gap: 12px;
+  }
+  .step-num {
+    width: 26px; height: 26px; border-radius: 50%;
+    background: rgba(127,119,221,0.12);
+    border: 0.5px solid rgba(127,119,221,0.25);
+    color: var(--purple);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 0.75rem; font-weight: 700; flex-shrink: 0;
+    margin-top: 1px;
+  }
+  .step-text { font-size: 0.875rem; color: var(--text2); line-height: 1.6; }
+  .step-text strong { color: var(--text); }
+
+  /* ── 푸터 ── */
+  footer {
+    width: 100%;
+    border-top: 0.5px solid var(--border);
+    padding: 1.25rem 1.5rem;
+    text-align: center;
+    font-size: 0.78rem; color: var(--text3);
+  }
+
+  /* ── 모바일 ── */
+  @media (max-width: 480px) {
+    .hero-title { font-size: 1.6rem; }
+    .stats-row { grid-template-columns: repeat(3,1fr); }
+    .settings-row { grid-template-columns: 1fr; }
+    .hero-features { gap: 0.5rem; }
+    .feature-chip { font-size: 0.75rem; padding: 4px 10px; }
+  }
+
+  input[type=file] { display: none; }
+</style>
+</head>
+<body>
+
+<!-- 상단 네비 -->
+<header class="site-header">
+  <div class="site-logo">
+    <i class="ti ti-sword" aria-hidden="true"></i> 에듀 던전
+  </div>
+  <nav class="site-nav">
+    <button class="nav-btn" onclick="goUpload()">
+      <i class="ti ti-home" aria-hidden="true"></i> 홈
+    </button>
+    <button class="nav-btn" onclick="startDemo()">
+      <i class="ti ti-sparkles" aria-hidden="true"></i> 샘플 체험
+    </button>
+  </nav>
+</header>
+
+<main id="app">
+
+  <!-- ════════ 업로드 화면 ════════ -->
+  <div id="screen-upload" class="screen active">
+
+    <div class="hero">
+      <div class="hero-badge">AI 기반 학습 RPG</div>
+      <h1 class="hero-title">교재를 올리면<br><span>AI가 던전을 만듭니다</span></h1>
+      <p class="hero-desc">
+        PDF나 이미지를 업로드하면 Claude AI가 핵심 개념을 뽑아<br>
+        RPG 전투 형식의 퀴즈 던전을 자동 생성합니다.
+      </p>
+      <div class="hero-features">
+        <div class="feature-chip"><i class="ti ti-file-text"></i> PDF / 이미지 지원</div>
+        <div class="feature-chip"><i class="ti ti-brain"></i> AI 문제 자동 생성</div>
+        <div class="feature-chip"><i class="ti ti-trophy"></i> 콤보 보너스 시스템</div>
+      </div>
+    </div>
+
+    <div class="upload-zone" id="dropzone" onclick="document.getElementById('file-input').click()">
+      <input type="file" id="file-input" accept=".pdf,image/*" multiple>
+      <div class="upload-icon"><i class="ti ti-cloud-upload" aria-hidden="true"></i></div>
+      <div class="upload-text">PDF 또는 이미지를 올려주세요</div>
+      <div class="upload-sub">클릭하거나 파일을 드래그하세요<br>PDF, PNG, JPG, WEBP 지원 · 여러 파일 동시 업로드 가능</div>
+      <div id="file-tags"></div>
+    </div>
+
+    <div class="settings-panel">
+      <div>
+        <label>학습 주제 (선택 — 힌트를 주면 더 정확한 문제가 나옵니다)</label>
+        <input type="text" id="topic-input" placeholder="예: 소방전술 3장 화재진압론 / 소방공무원 승진임용 규정">
+      </div>
+      <div class="settings-row">
+        <div>
+          <label>스테이지 수</label>
+          <select id="q-count">
+            <option value="3">3스테이지 — 가볍게</option>
+            <option value="5" selected>5스테이지 — 표준</option>
+            <option value="8">8스테이지 — 도전</option>
+            <option value="10">10스테이지 — 극한</option>
+          </select>
+        </div>
+        <div>
+          <label>난이도 포커스</label>
+          <select id="diff-focus">
+            <option value="mix" selected>골고루 (하·중·상)</option>
+            <option value="easy">기초 위주 (하·중)</option>
+            <option value="hard">심화 위주 (중·상)</option>
+          </select>
+        </div>
+      </div>
+    </div>
+
+    <button class="btn-primary" id="start-btn" onclick="startGame()">
+      <i class="ti ti-sword" aria-hidden="true"></i> 던전 입장
+    </button>
+
+    <div class="howto">
+      <div class="howto-title">이용 방법</div>
+      <div class="howto-steps">
+        <div class="howto-step">
+          <div class="step-num">1</div>
+          <div class="step-text"><strong>파일 업로드</strong> — 공부할 교재의 PDF나 사진을 올립니다. 올리지 않으면 소방 관련 샘플 던전으로 시작합니다.</div>
+        </div>
+        <div class="howto-step">
+          <div class="step-num">2</div>
+          <div class="step-text"><strong>AI 분석</strong> — Claude AI가 교재를 읽고 핵심 개념과 난이도별 4지선다 문제를 자동 생성합니다.</div>
+        </div>
+        <div class="howto-step">
+          <div class="step-num">3</div>
+          <div class="step-text"><strong>전투!</strong> — 정답을 맞히면 몬스터에게 데미지, 틀리면 몬스터 체력이 회복됩니다. 연속 정답 콤보로 보너스 데미지를 노리세요.</div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- ════════ 로딩 화면 ════════ -->
+  <div id="screen-loading" class="screen">
+    <div class="loading-wrap">
+      <div class="spinner"></div>
+      <div style="font-size:1rem;font-weight:600;color:var(--text)">AI가 던전을 만드는 중입니다</div>
+      <div class="loading-steps">
+        <div class="loading-step active" id="lstep0"><i class="ti ti-file-text"></i> 교재 텍스트 분석 중...</div>
+        <div class="loading-step" id="lstep1"><i class="ti ti-brain"></i> 핵심 개념 추출 중...</div>
+        <div class="loading-step" id="lstep2"><i class="ti ti-wand"></i> 문제 생성 중...</div>
+        <div class="loading-step" id="lstep3"><i class="ti ti-sword"></i> 몬스터 소환 중...</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ════════ 전투 화면 ════════ -->
+  <div id="screen-battle" class="screen">
+
+    <div class="battle-topbar">
+      <div>
+        <div style="font-size:0.72rem;color:var(--text3);margin-bottom:5px">스테이지 진행</div>
+        <div class="stage-progress" id="stage-progress"></div>
+      </div>
+      <button class="btn-ghost" onclick="goUpload()" style="padding:0.4rem 0.875rem;font-size:0.78rem;flex-shrink:0">
+        <i class="ti ti-home" aria-hidden="true"></i> 처음으로
+      </button>
+    </div>
+
+    <div class="boss-alert" id="boss-alert">
+      <i class="ti ti-alert-triangle" aria-hidden="true"></i>
+      <span id="boss-alert-text">보스 몬스터 등장!</span>
+    </div>
+
+    <div class="monster-arena" id="monster-arena">
+      <div class="arena-glow"></div>
+      <span class="monster-sprite" id="monster-sprite">👾</span>
+      <div class="monster-name" id="monster-name">몬스터</div>
+      <div class="monster-type" id="monster-type">일반 몬스터</div>
+      <div class="hp-wrap">
+        <div class="hp-bar-bg">
+          <div class="hp-bar" id="hp-bar" style="width:100%"></div>
+        </div>
+        <div class="hp-label" id="hp-label">HP: 100 / 100</div>
+      </div>
+    </div>
+
+    <div class="stats-row">
+      <div class="stat-card">
+        <div class="stat-val" id="stat-correct">0</div>
+        <div class="stat-lbl">정답</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-val" id="stat-wrong">0</div>
+        <div class="stat-lbl">오답</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-val" id="stat-acc">-</div>
+        <div class="stat-lbl">정확도</div>
+      </div>
+    </div>
+
+    <div class="combo-bar" id="combo-bar">
+      <div class="combo-fires" id="combo-fires">🔥</div>
+      <div class="combo-count" id="combo-count">2</div>
+      <div class="combo-label">연속 정답! 콤보 보너스 데미지 중</div>
+    </div>
+
+    <div class="question-card">
+      <div class="diff-badge diff-중" id="diff-badge">중 난이도</div>
+      <div class="question-text" id="question-text">문제를 불러오는 중...</div>
+      <div class="answer-options" id="answer-options"></div>
+      <div class="feedback-box" id="feedback-box">
+        <i class="ti" id="feedback-icon"></i>
+        <div id="feedback-text"></div>
+      </div>
+    </div>
+
+    <button class="btn-primary" id="next-btn" onclick="nextStage()">
+      <i class="ti ti-arrow-right" aria-hidden="true"></i> 다음 스테이지
+    </button>
+
+  </div>
+
+  <!-- ════════ 클리어 화면 ════════ -->
+  <div id="screen-victory" class="screen">
+
+    <div class="victory-wrap">
+      <span class="victory-emoji" id="v-emoji">🏆</span>
+      <div class="victory-title" id="v-title">던전 클리어!</div>
+      <div class="victory-sub" id="v-sub">훌륭합니다!</div>
+      <div class="victory-rank" id="v-rank">B 등급</div>
+    </div>
+
+    <div class="stats-row">
+      <div class="stat-card">
+        <div class="stat-val" id="v-correct">0</div>
+        <div class="stat-lbl">정답</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-val" id="v-wrong">0</div>
+        <div class="stat-lbl">오답</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-val" id="v-acc">-</div>
+        <div class="stat-lbl">정확도</div>
+      </div>
+    </div>
+
+    <button class="btn-primary" onclick="restartDungeon()">
+      <i class="ti ti-refresh" aria-hidden="true"></i> 같은 교재로 다시 도전
+    </button>
+    <button class="btn-ghost" onclick="goUpload()">
+      <i class="ti ti-file-upload" aria-hidden="true"></i> 새 교재로 시작
+    </button>
+
+  </div>
+
+</main>
+
+<footer>
+  에듀 던전 — Claude AI 기반 학습 RPG &nbsp;·&nbsp; PDF 및 이미지를 업로드하면 AI가 퀴즈를 자동 생성합니다
+</footer>
+
+<script>
+/* ══════════════════════════════════
+   데이터
+══════════════════════════════════ */
+const MONSTERS = [
+  {emoji:'🟢', name:'초록 슬라임',     type:'일반 몬스터',    maxHp:50,  isBoss:false},
+  {emoji:'🔴', name:'붉은 고블린',     type:'정예 몬스터',    maxHp:70,  isBoss:false},
+  {emoji:'💀', name:'해골 전사',       type:'정예 몬스터',    maxHp:80,  isBoss:false},
+  {emoji:'🐉', name:'던전 드래곤',     type:'✦ 중간 보스',    maxHp:120, isBoss:true},
+  {emoji:'👁️', name:'심연의 눈',       type:'일반 몬스터',    maxHp:60,  isBoss:false},
+  {emoji:'🧟', name:'좀비 기사',       type:'정예 몬스터',    maxHp:90,  isBoss:false},
+  {emoji:'🧙', name:'암흑 마법사',     type:'✦ 중간 보스',    maxHp:110, isBoss:true},
+  {emoji:'🔥', name:'화염 마왕',       type:'👑 최종 보스',   maxHp:150, isBoss:true},
+];
+
+const SAMPLE_QS = [
+  {q:"소방기본법의 목적으로 올바른 것은?",
+   opts:["화재를 예방·경계하거나 진압하고 화재, 재난·재해, 그 밖의 위급한 상황에서의 구조·구급활동 등을 통하여 국민의 생명·신체 및 재산을 보호","소방공무원의 처우를 개선하고 복무 기강 확립","소방시설의 설치 및 유지·관리에 관한 기준 제시","소방청의 조직과 운영에 관한 사항 규정"],
+   ans:0, diff:"하", dmg:10, heal:5, exp:"소방기본법 제1조(목적) — 화재 예방·경계·진압, 구조·구급활동으로 국민의 생명·신체·재산 보호"},
+
+  {q:"화재 현장에서 공기호흡기를 반드시 착용해야 하는 주된 이유는?",
+   opts:["체력 보강","CO·HCN 등 유독가스 및 산소 결핍으로부터 보호","방수 기능 확보","무선 통신 수단 확보"],
+   ans:1, diff:"하", dmg:10, heal:5, exp:"화재 연기에는 일산화탄소(CO), 시안화수소(HCN) 등 유독가스가 포함되어 생명에 위협적입니다."},
+
+  {q:"옥내소화전의 법정 방수량(L/min) 기준은?",
+   opts:["80","100","130","150"],
+   ans:2, diff:"중", dmg:20, heal:10, exp:"옥내소화전 노즐 방수량은 130L/min 이상이어야 합니다 (소화설비 화재안전기준)."},
+
+  {q:"소방공무원 승진 임용 중 '시험승진' 대상 계급은?",
+   opts:["소방사 → 소방교","소방교 → 소방장","소방장 → 소방위","소방위 → 소방경"],
+   ans:3, diff:"상", dmg:40, heal:20, exp:"시험승진은 소방위→소방경 계급이며, 나머지(소방사→소방교·소방교→소방장·소방장→소방위)는 심사승진 대상입니다."},
+
+  {q:"스프링클러헤드의 표준형 작동온도(°C)는?",
+   opts:["57","68","79","93"],
+   ans:1, diff:"하", dmg:10, heal:5, exp:"표준형 스프링클러헤드 작동온도 범위는 68~74°C입니다."},
+
+  {q:"화재 조사 시 발화지점 판단 근거로 보기 어려운 것은?",
+   opts:["탄화 심도","연소 V자 패턴","소방차 현장 도착 시간","목격자 진술"],
+   ans:2, diff:"중", dmg:20, heal:10, exp:"발화지점은 탄화심도, V자 패턴, 목격자 진술 등으로 판단하며, 소방차 도착 시간은 직접적인 근거가 되지 않습니다."},
+
+  {q:"소방활동 구역 설정 거리(화재건물로부터 반경)는?",
+   opts:["10m","50m","100m","200m"],
+   ans:1, diff:"중", dmg:20, heal:10, exp:"소방기본법상 소방활동 구역은 화재 현장으로부터 반경 50m입니다."},
+
+  {q:"구조 로프 매듭 중 '8자 매듭'의 주 용도는?",
+   opts:["로프 끝 고정","로프 길이 연장","안전벨트 연결","하강 속도 제어"],
+   ans:0, diff:"하", dmg:10, heal:5, exp:"8자 매듭은 로프 끝을 고정할 때 사용하는 기본 매듭으로 강도가 높고 풀기 쉬운 장점이 있습니다."},
+
+  {q:"소방기본법상 화재경계지구 지정 권자는?",
+   opts:["소방청장","시·도지사","시장·군수·구청장","소방서장"],
+   ans:2, diff:"상", dmg:40, heal:20, exp:"화재경계지구는 시장·군수·구청장이 지정합니다 (소방기본법 제13조)."},
+
+  {q:"가스화재에 가장 적합한 소화 방법은?",
+   opts:["주수소화","질식소화 후 가스 차단","포 소화","CO₂ 소화"],
+   ans:1, diff:"중", dmg:20, heal:10, exp:"가스화재는 연소 중인 상태에서 소화만 하면 가스가 계속 누출되어 재폭발 위험이 있으므로, 반드시 가스를 차단한 후 소화해야 합니다."},
+];
+
+/* ══════════════════════════════════
+   상태
+══════════════════════════════════ */
+let dungeonData = [];
+let currentIdx = 0;
+let currentHP = 0, maxHP = 0;
+let correctCnt = 0, wrongCnt = 0, combo = 0;
+let answered = false;
+let uploadedBase64 = [];
+let uploadedFiles = [];
+
+/* ══════════════════════════════════
+   파일 처리
+══════════════════════════════════ */
+document.getElementById('file-input').addEventListener('change', handleFiles);
+
+const dz = document.getElementById('dropzone');
+dz.addEventListener('dragover', e => { e.preventDefault(); dz.classList.add('dragover'); });
+dz.addEventListener('dragleave', () => dz.classList.remove('dragover'));
+dz.addEventListener('drop', e => {
+  e.preventDefault(); dz.classList.remove('dragover');
+  if (e.dataTransfer.files.length) {
+    document.getElementById('file-input').files = e.dataTransfer.files;
+    handleFiles();
+  }
+});
+
+function handleFiles() {
+  uploadedFiles = Array.from(document.getElementById('file-input').files);
+  if (!uploadedFiles.length) return;
+  uploadedBase64 = [];
+
+  const tagsEl = document.getElementById('file-tags');
+  tagsEl.innerHTML = uploadedFiles.map(f =>
+    `<span class="file-tag"><i class="ti ti-file" style="font-size:12px"></i>${f.name}</span>`
+  ).join('');
+
+  uploadedFiles.forEach(f => {
+    const r = new FileReader();
+    r.onload = e => uploadedBase64.push({ name: f.name, type: f.type, data: e.target.result.split(',')[1] });
+    r.readAsDataURL(f);
+  });
+
+  document.getElementById('start-btn').innerHTML =
+    '<i class="ti ti-sword"></i> 던전 입장 — ' + uploadedFiles.length + '개 파일 준비됨';
+}
+
+/* ══════════════════════════════════
+   화면 전환
+══════════════════════════════════ */
+function showScreen(id) {
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  document.getElementById('screen-' + id).classList.add('active');
+  window.scrollTo(0, 0);
+}
+
+function goUpload() { showScreen('upload'); }
+function startDemo() { buildAndLaunch(SAMPLE_QS, parseInt(document.getElementById('q-count').value) || 5); }
+
+/* ══════════════════════════════════
+   게임 시작
+══════════════════════════════════ */
+function startGame() {
+  const count = parseInt(document.getElementById('q-count').value);
+  if (!uploadedFiles.length || !uploadedBase64.length) {
+    startDemo(); return;
+  }
+  const topic = document.getElementById('topic-input').value.trim();
+  const diff = document.getElementById('diff-focus').value;
+
+  showScreen('loading');
+  animateLoadingSteps();
+
+  const waitBase64 = setInterval(() => {
+    if (uploadedBase64.length === uploadedFiles.length) {
+      clearInterval(waitBase64);
+      callAI(topic, diff, count);
+    }
+  }, 300);
+}
+
+function animateLoadingSteps() {
+  [0,1,2,3].forEach(i => {
+    document.getElementById('lstep'+i).className = 'loading-step';
+  });
+  document.getElementById('lstep0').className = 'loading-step active';
+  setTimeout(() => {
+    document.getElementById('lstep0').className = 'loading-step done';
+    document.getElementById('lstep1').className = 'loading-step active';
+  }, 1500);
+  setTimeout(() => {
+    document.getElementById('lstep1').className = 'loading-step done';
+    document.getElementById('lstep2').className = 'loading-step active';
+  }, 3000);
+  setTimeout(() => {
+    document.getElementById('lstep2').className = 'loading-step done';
+    document.getElementById('lstep3').className = 'loading-step active';
+  }, 4500);
+}
+
+async function callAI(topic, diffFocus, count) {
+  try {
+    const parts = [];
+    uploadedBase64.forEach(f => {
+      if (f.type === 'application/pdf') {
+        parts.push({ type:'document', source:{ type:'base64', media_type:'application/pdf', data:f.data } });
+      } else {
+        parts.push({ type:'image', source:{ type:'base64', media_type:f.type, data:f.data } });
+      }
+    });
+
+    const diffNote = diffFocus==='easy'
+      ? '난이도는 하(60%)와 중(40%) 위주로 만들어주세요.'
+      : diffFocus==='hard'
+      ? '난이도는 중(40%)와 상(60%) 위주로 만들어주세요.'
+      : '난이도는 하·중·상을 골고루 섞어주세요.';
+
+    const topicNote = topic ? `학습 주제 힌트: ${topic}\n` : '';
+
+    parts.push({ type:'text', text:
+      `${topicNote}위 교재에서 핵심 개념을 추출하여 4지선다 퀴즈 ${count}개를 만들어주세요.\n${diffNote}\n\n반드시 아래 JSON 배열 형식으로만 응답하세요. 다른 텍스트나 마크다운 없이 순수 JSON만 출력하세요:\n[\n  {\n    "q": "문제 텍스트",\n    "opts": ["선택지1","선택지2","선택지3","선택지4"],\n    "ans": 0,\n    "diff": "하",\n    "dmg": 10,\n    "heal": 5,\n    "exp": "간결한 해설"\n  }\n]\n\n규칙:\n- 난이도 하: dmg=10, heal=5 / 중: dmg=20, heal=10 / 상: dmg=40, heal=20\n- ans는 opts 배열의 인덱스(0~3)\n- opts는 반드시 4개\n- 순수 JSON 배열만 출력`
+    });
+
+    const res = await fetch('https://api.anthropic.com/v1/messages', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        model: 'claude-sonnet-4-6',
+        max_tokens: 1000,
+        messages: [{ role:'user', content: parts }]
+      })
+    });
+
+    const data = await res.json();
+    const text = data.content.map(c => c.text || '').join('');
+    const clean = text.replace(/```json|```/g,'').trim();
+    const questions = JSON.parse(clean);
+    buildAndLaunch(questions, count);
+  } catch(e) {
+    console.error(e);
+    buildAndLaunch(SAMPLE_QS, parseInt(document.getElementById('q-count').value) || 5);
+  }
+}
+
+/* ══════════════════════════════════
+   던전 빌드 & 런치
+══════════════════════════════════ */
+function buildAndLaunch(questions, count) {
+  const shuffled = [...questions].sort(() => Math.random() - 0.5).slice(0, count);
+  dungeonData = shuffled.map((q, i) => {
+    const isLast = (i === shuffled.length - 1);
+    let m;
+    if (isLast) {
+      m = MONSTERS[7]; // 최종 보스
+    } else {
+      const mIdx = Math.floor(i * 6 / (shuffled.length - 1));
+      m = MONSTERS[Math.min(mIdx, 6)];
+    }
+    return { ...q, monster: m, stageIdx: i };
+  });
+
+  currentIdx = 0; correctCnt = 0; wrongCnt = 0; combo = 0; answered = false;
+  showScreen('battle');
+  renderProgress();
+  loadStage(0);
+}
+
+/* ══════════════════════════════════
+   스테이지
+══════════════════════════════════ */
+function renderProgress() {
+  const el = document.getElementById('stage-progress');
+  el.innerHTML = dungeonData.map((s, i) => {
+    let cls = 'stage-dot';
+    if (s.monster.isBoss) cls += ' boss';
+    if (i < currentIdx) cls += ' done';
+    if (i === currentIdx) cls += ' current';
+    return `<div class="${cls}" title="스테이지 ${i+1}"></div>`;
+  }).join('');
+}
+
+function loadStage(idx) {
+  if (idx >= dungeonData.length) { showVictory(); return; }
+  const s = dungeonData[idx];
+  const m = s.monster;
+  maxHP = m.maxHp; currentHP = maxHP; answered = false;
+
+  const bossAlert = document.getElementById('boss-alert');
+  if (m.isBoss) {
+    bossAlert.className = 'boss-alert show';
+    document.getElementById('boss-alert-text').textContent =
+      m.type + ' 등장! — ' + m.name + ' (HP ' + m.maxHp + ')';
+  } else {
+    bossAlert.className = 'boss-alert';
+  }
+
+  document.getElementById('monster-sprite').textContent = m.emoji;
+  document.getElementById('monster-sprite').className = 'monster-sprite';
+  document.getElementById('monster-name').textContent = m.name;
+  document.getElementById('monster-type').textContent = m.type + '  ·  스테이지 ' + (idx+1) + '/' + dungeonData.length;
+
+  updateHPBar();
+  renderQuestion(s);
+  renderProgress();
+
+  document.getElementById('next-btn').style.display = 'none';
+  document.getElementById('feedback-box').className = 'feedback-box';
+  document.getElementById('combo-bar').className = 'combo-bar';
+}
+
+function renderQuestion(s) {
+  const diff = s.diff || '중';
+  document.getElementById('diff-badge').textContent = diff + ' 난이도  ·  정답 시 ' + s.dmg + ' 데미지';
+  document.getElementById('diff-badge').className = 'diff-badge diff-' + diff;
+  document.getElementById('question-text').textContent = s.q;
+
+  document.getElementById('answer-options').innerHTML = s.opts.map((o, i) =>
+    `<button class="answer-btn" onclick="checkAnswer(${i},${s.ans},${s.dmg},${s.heal},'${esc(s.exp||'')}')">
+      <span class="answer-num">${['①','②','③','④'][i]}</span>
+      <span>${o}</span>
+    </button>`
+  ).join('');
+}
+
+function esc(s) { return s.replace(/\\/g,'\\\\').replace(/'/g,"\\'"); }
+
+/* ══════════════════════════════════
+   정답 체크
+══════════════════════════════════ */
+function checkAnswer(sel, correct, dmg, heal, exp) {
+  if (answered) return;
+  answered = true;
+  document.querySelectorAll('.answer-btn').forEach(b => b.disabled = true);
+  document.querySelectorAll('.answer-btn')[correct].classList.add('correct');
+
+  const sprite = document.getElementById('monster-sprite');
+  const fb = document.getElementById('feedback-box');
+
+  if (sel === correct) {
+    correctCnt++; combo++;
+    const bonus = combo >= 3 ? Math.floor(dmg * 0.5) : (combo >= 2 ? Math.floor(dmg * 0.25) : 0);
+    const total = dmg + bonus;
+    currentHP = Math.max(0, currentHP - total);
+    sprite.className = 'monster-sprite hurt';
+    setTimeout(() => sprite.className = 'monster-sprite', 500);
+    showPopup('-' + total + (bonus ? ' (+' + bonus + ' 콤보!)' : ''), 'dmg');
+    fb.className = 'feedback-box correct show';
+    document.getElementById('feedback-icon').className = 'ti ti-check';
+    document.getElementById('feedback-text').innerHTML =
+      '<strong>정답!</strong>' + (bonus ? ' [' + combo + '연속 콤보] 보너스 데미지 +' + bonus : '') +
+      (exp ? '<br><small style="color:inherit;opacity:0.8">' + exp + '</small>' : '');
+  } else {
+    document.querySelectorAll('.answer-btn')[sel].classList.add('wrong');
+    wrongCnt++; combo = 0;
+    currentHP = Math.min(maxHP, currentHP + heal);
+    sprite.className = 'monster-sprite heal-anim';
+    setTimeout(() => sprite.className = 'monster-sprite', 500);
+    showPopup('+' + heal + ' 회복', 'hlpop');
+    fb.className = 'feedback-box wrong show';
+    document.getElementById('feedback-icon').className = 'ti ti-x';
+    document.getElementById('feedback-text').innerHTML =
+      '<strong>오답!</strong> 몬스터 체력 +' + heal + ' 회복' +
+      (exp ? '<br><small style="color:inherit;opacity:0.8">' + exp + '</small>' : '');
+  }
+
+  updateHPBar();
+  updateStats();
+  updateCombo();
+
+  if (currentHP <= 0) {
+    setTimeout(() => { currentIdx++; loadStage(currentIdx); }, 1300);
+  } else {
+    document.getElementById('next-btn').style.display = 'flex';
+  }
+}
+
+function showPopup(text, type) {
+  const arena = document.getElementById('monster-arena');
+  const el = document.createElement('div');
+  el.className = 'damage-popup ' + type;
+  el.textContent = text;
+  arena.appendChild(el);
+  setTimeout(() => el.remove(), 1400);
+}
+
+function updateHPBar() {
+  const pct = Math.round(currentHP / maxHP * 100);
+  const bar = document.getElementById('hp-bar');
+  bar.style.width = pct + '%';
+  bar.className = 'hp-bar' + (pct > 60 ? '' : pct > 30 ? ' mid' : ' low');
+  document.getElementById('hp-label').textContent = 'HP: ' + currentHP + ' / ' + maxHP;
+}
+
+function updateStats() {
+  const total = correctCnt + wrongCnt;
+  document.getElementById('stat-correct').textContent = correctCnt;
+  document.getElementById('stat-wrong').textContent = wrongCnt;
+  document.getElementById('stat-acc').textContent = total ? Math.round(correctCnt / total * 100) + '%' : '-';
+}
+
+function updateCombo() {
+  const bar = document.getElementById('combo-bar');
+  if (combo >= 2) {
+    bar.className = 'combo-bar show';
+    document.getElementById('combo-count').textContent = combo;
+    document.getElementById('combo-fires').textContent = '🔥'.repeat(Math.min(combo, 5));
+  } else {
+    bar.className = 'combo-bar';
+  }
+}
+
+function nextStage() {
+  currentIdx++;
+  document.getElementById('next-btn').style.display = 'none';
+  document.getElementById('feedback-box').className = 'feedback-box';
+  loadStage(currentIdx);
+}
+
+/* ══════════════════════════════════
+   클리어
+══════════════════════════════════ */
+function showVictory() {
+  const total = correctCnt + wrongCnt;
+  const acc = total ? Math.round(correctCnt / total * 100) : 0;
+  let emoji, title, sub, rank;
+
+  if (acc >= 90)      { emoji='🌟'; title='전설의 용사!'; sub='정확도 90% 이상! 이 분야를 완전히 마스터했습니다.'; rank='S 등급'; }
+  else if (acc >= 80) { emoji='🏆'; title='던전 클리어!'; sub='훌륭합니다! 핵심 개념을 잘 이해하고 있어요.'; rank='A 등급'; }
+  else if (acc >= 70) { emoji='⚔️'; title='클리어 성공!'; sub='좋은 결과입니다. 약점 개념을 다시 한번 확인해보세요.'; rank='B 등급'; }
+  else if (acc >= 50) { emoji='🛡️'; title='아슬아슬 클리어'; sub='조금 더 복습이 필요합니다. 오답 위주로 다시 도전해보세요!'; rank='C 등급'; }
+  else                { emoji='💀'; title='다음엔 꼭!'; sub='어렵죠? 교재를 다시 읽고 재도전해 보세요.'; rank='D 등급'; }
+
+  document.getElementById('v-emoji').textContent = emoji;
+  document.getElementById('v-title').textContent = title;
+  document.getElementById('v-sub').textContent = sub;
+  document.getElementById('v-rank').textContent = rank;
+  document.getElementById('v-correct').textContent = correctCnt;
+  document.getElementById('v-wrong').textContent = wrongCnt;
+  document.getElementById('v-acc').textContent = acc + '%';
+
+  showScreen('victory');
+}
+
+function restartDungeon() {
+  currentIdx = 0; correctCnt = 0; wrongCnt = 0; combo = 0; answered = false;
+  showScreen('battle');
+  renderProgress();
+  loadStage(0);
+}
+</script>
+</body>
+</html>
